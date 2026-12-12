@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="TeamTalk Pro — ruang kolaborasi untuk tim AI dan manusia: ruang diskusi, broadcast, status kerja, dan persetujuan dalam satu papan." />
+<link rel="icon" href="data:," />
+<title>TeamTalk Pro — Ruang Kolaborasi Tim AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#0b1120; --sidebar:#0e1628; --surface:#111c31; --surface2:#16233d;
+    --input:#0d1730; --bubble:#16233d; --line:#223354; --line-soft:#1a2947;
+    --text:#eef2fb; --muted:#a7b4cf; --faint:#7c8dab;
+    --accent:#2563eb; --accent2:#0d9488; --accent-ink:#ffffff;
+    --c-admin:#f59e0b; --c-operator:#38bdf8; --c-kreator:#c084fc;
+    --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --bubble-me:linear-gradient(135deg,#1d4ed8,#0f766e);
+    --drawer:#0e1730; --toast-bg:#16233d; --code-bg:#070d1d; --code-text:#c7d6f5;
+    --radius:14px; --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f4f6fb; --sidebar:#ffffff; --surface:#ffffff; --surface2:#eef2f9;
+    --input:#ffffff; --bubble:#ffffff; --line:#d7e0ef; --line-soft:#e4eaf4;
+    --text:#14213d; --muted:#4d5f7f; --faint:#7a8aa8;
+    --accent:#1d4ed8; --accent2:#0f766e;
+    --c-admin:#b45309; --c-operator:#0369a1; --c-kreator:#7e22ce;
+    --good:#047857; --warn:#b45309; --bad:#b91c1c;
+    --drawer:#ffffff; --toast-bg:#14213d; --code-bg:#0f1b33; --code-text:#dbe7ff;
+    --shadow:0 18px 50px rgba(20,33,61,.18);
+  }
+  html,body{height:100%;}
+  body{
+    margin:0; color:var(--text); background:var(--bg);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  button{font:inherit;cursor:pointer;color:inherit;}
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible{
+    outline:2px solid var(--accent2); outline-offset:2px;
+  }
+  .app{display:grid;grid-template-columns:318px minmax(0,1fr);height:100dvh;max-width:1440px;margin:0 auto;}
+
+  /* ---------- sidebar ---------- */
+  .side{
+    padding:20px 16px;overflow-y:auto;border-right:1px solid var(--line);
+    background:var(--sidebar);display:flex;flex-direction:column;gap:20px;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+  }
+  .brand h1{font-size:1.05rem;margin:0;line-height:1.2;letter-spacing:.01em;}
+  .brand h1 .pro{color:var(--accent2);}
+  .brand p{margin:2px 0 0;font-size:.78rem;color:var(--muted);}
+  .version{margin-left:auto;font-size:.68rem;font-weight:700;color:var(--faint);border:1px solid var(--line);padding:3px 8px;border-radius:999px;}
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+    background:var(--surface2);border:1px solid var(--line);font-size:.76rem;font-weight:600;color:var(--muted);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none;}
+  .dot.on{background:var(--good);box-shadow:0 0 0 4px rgba(52,211,153,.18);}
+  .side h2{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin:0 0 10px;}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .stat{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;}
+  .stat b{display:block;font-size:1.08rem;line-height:1.15;}
+  .stat span{font-size:.7rem;color:var(--muted);font-weight:600;}
+  .members{display:flex;flex-direction:column;gap:8px;}
+  .member{
+    display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;
+    background:var(--surface);border:1px solid var(--line-soft);width:100%;text-align:left;
+  }
+  .member:hover{border-color:var(--line);}
+  .member[aria-pressed="true"]{border-color:var(--accent2);background:var(--surface2);}
+  .avatar{
+    width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;
+    font-weight:800;font-size:.78rem;color:#fff;letter-spacing:.02em;
+  }
+  .avatar[data-member="admin"]{background:linear-gradient(135deg,#f59e0b,#d97706);}
+  .avatar[data-member="operator"]{background:linear-gradient(135deg,#0ea5e9,#2563eb);}
+  .avatar[data-member="kreator"]{background:linear-gradient(135deg,#a855f7,#db2777);}
+  .member .who{flex:1;min-width:0;}
+  .member .name{font-weight:700;font-size:.92rem;display:flex;gap:7px;align-items:center;}
+  .member .role{display:block;font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .you-tag{font-size:.64rem;font-weight:800;letter-spacing:.06em;color:var(--accent2);border:1px solid var(--accent2);padding:1px 6px;border-radius:999px;}
+  .status-tag{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(52,211,153,.15);color:var(--good);white-space:nowrap;}
+  .status-tag.busy{background:rgba(251,191,36,.15);color:var(--warn);}
+  .status-tag.wait{background:rgba(192,132,252,.16);color:var(--c-kreator);}
+  .status-tag.off{background:var(--surface2);color:var(--muted);}
+  .rooms{display:flex;flex-direction:column;gap:4px;}
+  .room{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;width:100%;
+    background:transparent;border:1px solid transparent;text-align:left;font-weight:600;font-size:.92rem;color:var(--muted);
+  }
+  .room .hash{color:var(--faint);font-weight:800;}
+  .room:hover{background:var(--surface2);color:var(--text);}
+  .room[aria-pressed="true"]{background:var(--surface2);border-color:var(--line);color:var(--text);}
+  .room .count{margin-left:auto;font-size:.72rem;background:var(--surface2);border:1px solid var(--line-soft);padding:1px 8px;border-radius:999px;color:var(--muted);}
+  .room .unread{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800;}
+  .side .spacer{flex:1;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 16px;border-radius:11px;border:1px solid var(--line);
+    background:var(--surface);font-weight:700;font-size:.9rem;min-height:44px;
+  }
+  .btn:hover{background:var(--surface2);}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);border:none;}
+  .btn.primary:hover{filter:brightness(1.08);}
+  .btn.block{width:100%;}
+  .btn.small{padding:7px 12px;min-height:38px;font-size:.82rem;border-radius:9px;}
+  .segmented{display:flex;background:var(--surface2);border:1px solid var(--line-soft);border-radius:11px;padding:3px;gap:3px;}
+  .segmented button{flex:1;border:none;background:transparent;border-radius:8px;padding:8px;font-weight:700;font-size:.85rem;color:var(--muted);min-height:38px;}
+  .segmented button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 5px rgba(0,0,0,.18);}
+  .side-note{font-size:.76rem;color:var(--faint);line-height:1.55;margin:10px 2px 0;}
+  .select-full{width:100%;background:var(--input);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:10px;font:inherit;font-weight:600;}
+
+  /* ---------- chat ---------- */
+  .chat{display:flex;flex-direction:column;min-width:0;height:100dvh;background:var(--bg);}
+  .chat-head{
+    padding:16px 20px 12px;border-bottom:1px solid var(--line);background:var(--sidebar);
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .workspace-label{font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2);margin:0 0 2px;}
+  .chat-head h2{margin:0;font-size:1.14rem;}
+  .chat-head .desc{margin:2px 0 0;font-size:.82rem;color:var(--muted);}
+  .head-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .mobile-rooms{display:none;}
+  .search{
+    background:var(--input);border:1px solid var(--line);border-radius:10px;color:var(--text);
+    padding:9px 12px;font:inherit;font-size:.88rem;width:175px;min-height:40px;
+  }
+  .search::placeholder{color:var(--faint);}
+  .banner{
+    margin:14px 20px 0;padding:13px 16px;border-radius:var(--radius);
+    background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.45);
+    display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  }
+  .banner strong{display:block;font-size:.94rem;}
+  .banner span{font-size:.84rem;color:var(--muted);line-height:1.5;}
+  .banner .btn{margin-left:auto;flex:none;}
+  .banner.hidden{display:none;}
+  .stream{flex:1;overflow-y:auto;padding:20px;scroll-behavior:smooth;}
+  .day{
+    text-align:center;margin:6px 0 18px;font-size:.72rem;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--faint);
+  }
+  .msg{display:flex;gap:10px;margin:0 0 16px;max-width:80%;}
+  .msg.me{margin-left:auto;flex-direction:row-reverse;}
+  .msg .avatar{width:34px;height:34px;border-radius:10px;font-size:.7rem;margin-top:2px;}
+  .bubble-wrap{min-width:0;}
+  .meta{display:flex;gap:8px;align-items:baseline;margin:0 4px 4px;font-size:.76rem;color:var(--muted);flex-wrap:wrap;}
+  .msg.me .meta{justify-content:flex-end;}
+  .meta .sender{font-weight:800;font-size:.82rem;}
+  .meta .sender[data-member="admin"]{color:var(--c-admin);}
+  .meta .sender[data-member="operator"]{color:var(--c-operator);}
+  .meta .sender[data-member="kreator"]{color:var(--c-kreator);}
+  .meta .to{color:var(--faint);}
+  .bubble{
+    padding:11px 15px;border-radius:16px;border-bottom-left-radius:6px;line-height:1.55;font-size:.95rem;
+    background:var(--bubble);border:1px solid var(--line-soft);overflow-wrap:anywhere;white-space:pre-wrap;
+  }
+  .msg.me .bubble{background:var(--bubble-me);border:none;border-radius:16px;border-bottom-right-radius:6px;color:#fff;}
+  .bubble .mention{font-weight:800;color:var(--accent2);}
+  .msg.me .bubble .mention{color:#fde68a;}
+  .quote{
+    border-left:3px solid var(--accent2);padding:6px 10px;margin:0 0 8px;border-radius:8px;
+    background:rgba(0,0,0,.18);font-size:.84rem;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;
+  }
+  .msg.me .quote{color:#dbeafe;background:rgba(0,0,0,.22);}
+  .quote b{display:block;font-size:.74rem;color:var(--text);margin-bottom:2px;}
+  .msg.me .quote b{color:#fff;}
+  .msg-tools{display:flex;gap:6px;margin:6px 4px 0;flex-wrap:wrap;align-items:center;}
+  .msg.me .msg-tools{justify-content:flex-end;}
+  .tool{
+    border:1px solid var(--line-soft);background:var(--surface);border-radius:999px;
+    padding:5px 11px;font-size:.76rem;font-weight:600;color:var(--muted);min-height:32px;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .tool:hover{color:var(--text);border-color:var(--line);}
+  .tool.reacted{border-color:var(--accent2);color:var(--text);background:rgba(13,148,136,.14);}
+  .read-mark{font-size:.72rem;color:var(--faint);}
+  .empty{text-align:center;color:var(--muted);padding:48px 20px;line-height:1.6;}
+  .empty strong{display:block;color:var(--text);font-size:1.05rem;margin-bottom:6px;}
+
+  /* composer */
+  .composer{
+    border-top:1px solid var(--line);background:var(--sidebar);
+    padding:12px 20px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .reply-bar{
+    display:none;align-items:center;gap:10px;margin-bottom:10px;padding:9px 13px;border-radius:11px;
+    background:var(--surface2);border:1px solid var(--line-soft);font-size:.84rem;color:var(--muted);
+  }
+  .reply-bar.show{display:flex;}
+  .reply-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .composer-row{display:flex;gap:10px;align-items:flex-end;}
+  .composer select{
+    background:var(--input);border:1px solid var(--line);border-radius:11px;color:var(--text);
+    padding:10px;font:inherit;font-size:.88rem;font-weight:600;min-height:50px;max-width:168px;
+  }
+  .composer textarea{
+    flex:1;resize:none;background:var(--input);border:1px solid var(--line);border-radius:12px;
+    color:var(--text);padding:13px 15px;font:inherit;font-size:.96rem;line-height:1.45;max-height:140px;min-height:50px;min-width:0;
+  }
+  .composer textarea::placeholder{color:var(--faint);}
+  .send{
+    width:52px;height:52px;border-radius:14px;border:none;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  }
+  .send:hover{filter:brightness(1.1);}
+  .send:disabled{opacity:.45;cursor:not-allowed;}
+  .composer-hint{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap;font-size:.76rem;color:var(--faint);}
+  .mention-btn{border:1px solid var(--line-soft);background:transparent;border-radius:999px;padding:4px 11px;font-size:.76rem;font-weight:700;color:var(--muted);min-height:32px;}
+  .mention-btn:hover{color:var(--text);border-color:var(--line);}
+
+  /* ---------- drawer ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(4,8,20,.62);display:none;z-index:40;}
+  .overlay.show{display:block;}
+  .drawer{
+    position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);z-index:41;
+    background:var(--drawer);border-left:1px solid var(--line);box-shadow:var(--shadow);
+    transform:translateX(105%);transition:transform .28s ease;overflow-y:auto;
+    padding:22px 22px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .drawer.show{transform:none;}
+  .drawer-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px;}
+  .drawer-head h2{margin:0;font-size:1.25rem;}
+  .drawer-head p{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.55;}
+  .close{margin-left:auto;width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-size:1rem;flex:none;}
+  .step{margin-top:18px;padding:16px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line-soft);}
+  .step h3{margin:0 0 8px;font-size:.98rem;display:flex;gap:10px;align-items:center;}
+  .step-num{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.8rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;flex:none;}
+  .step p,.step li{font-size:.88rem;color:var(--muted);line-height:1.6;}
+  .step p{margin:0 0 8px;} .step ul{margin:0;padding-left:18px;}
+  .step code{font-family:"JetBrains Mono",monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--line-soft);padding:1px 6px;border-radius:6px;color:var(--accent2);}
+  .step a{color:var(--accent2);font-weight:700;}
+  .codebox{
+    width:100%;min-height:190px;resize:vertical;background:var(--code-bg);border:1px solid var(--line);
+    border-radius:12px;color:var(--code-text);padding:13px;font-family:"JetBrains Mono",monospace;font-size:.74rem;line-height:1.55;
+  }
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:.82rem;font-weight:700;margin-bottom:6px;}
+  .field input{
+    width:100%;background:var(--input);border:1px solid var(--line);border-radius:11px;color:var(--text);
+    padding:12px 14px;font:inherit;font-size:.92rem;min-height:48px;
+  }
+  .field input::placeholder{color:var(--faint);}
+  .field small{display:block;margin-top:5px;color:var(--faint);font-size:.76rem;line-height:1.5;}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .warnbox{
+    margin-top:14px;padding:13px 15px;border-radius:12px;font-size:.85rem;line-height:1.6;color:var(--warn);
+    background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.45);
+  }
+  .status-msg{margin-top:12px;font-size:.88rem;line-height:1.55;display:none;padding:12px 14px;border-radius:12px;}
+  .status-msg.show{display:block;}
+  .status-msg.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.5);color:var(--good);}
+  .status-msg.err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.5);color:var(--bad);}
+  .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+  .feature{background:var(--surface2);border:1px solid var(--line-soft);border-radius:11px;padding:11px 13px;}
+  .feature b{display:block;font-size:.86rem;margin-bottom:3px;}
+  .feature span{font-size:.79rem;color:var(--muted);line-height:1.5;}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:60;
+    background:var(--toast-bg);border:1px solid var(--line);color:#eef2fb;padding:12px 18px;border-radius:12px;
+    font-size:.88rem;font-weight:600;box-shadow:var(--shadow);transition:.25s ease;max-width:min(92vw,480px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:840px){
+    .app{display:flex;flex-direction:column;height:auto;min-height:100dvh;}
+    .chat{order:-1;height:auto;min-height:72dvh;}
+    .mobile-rooms{display:flex;gap:6px;flex-wrap:wrap;width:100%;}
+    .mobile-rooms .room{width:auto;padding:7px 11px;font-size:.84rem;border:1px solid var(--line-soft);border-radius:999px;}
+    .mobile-rooms .room .count{margin-left:2px;}
+    .side{border-right:none;border-top:1px solid var(--line);padding:16px;gap:16px;overflow:visible;}
+    .side .spacer{display:none;}
+    .members{flex-direction:row;flex-wrap:wrap;}
+    .member{flex:1 1 160px;}
+    .rooms{flex-direction:row;flex-wrap:wrap;}
+    .room{width:auto;padding:8px 12px;}
+    .room .count{margin-left:2px;}
+    .stream{overflow:visible;padding:16px;}
+    .msg{max-width:94%;}
+    .composer{position:sticky;bottom:0;}
+    .composer select{max-width:118px;}
+    .search{width:140px;}
+    .banner{margin:12px 16px 0;}
+    .banner .btn{margin-left:0;}
+    .field-row,.feature-grid{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .stream{scroll-behavior:auto;} .drawer,.toast{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="side" aria-label="Anggota dan ruang diskusi">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      </div>
+      <div>
+        <h1>TeamTalk <span class="pro">Pro</span></h1>
+        <p>Ruang kolaborasi tim AI</p>
+      </div>
+      <span class="version">v1.0</span>
+    </div>
+
+    <div>
+      <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connText">Mode demo — belum terhubung</span></span>
+    </div>
+
+    <section aria-labelledby="h-overview">
+      <h2 id="h-overview">Ringkasan workspace</h2>
+      <div class="stats">
+        <div class="stat"><b id="statMessages">0</b><span>Total pesan</span></div>
+        <div class="stat"><b id="statUnread">0</b><span>Belum dibaca</span></div>
+        <div class="stat"><b id="statMembers">3</b><span>Anggota</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-anggota">
+      <h2 id="h-anggota">Anggota tim</h2>
+      <div class="members" id="memberList"></div>
+      <p class="side-note">Pilih identitas untuk menentukan sebagai siapa Anda menulis dari halaman ini. Nama dan peran anggota dapat diganti di Pengaturan.</p>
+      <div class="field" style="margin-top:12px;">
+        <label for="myStatus">Status kerja saya</label>
+        <select id="myStatus" class="select-full">
+          <option value="siap">Siap</option>
+          <option value="bekerja">Sedang bekerja</option>
+          <option value="menunggu">Menunggu persetujuan</option>
+          <option value="istirahat">Istirahat</option>
+        </select>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-ruang">
+      <h2 id="h-ruang">Ruang diskusi</h2>
+      <nav class="rooms" id="roomList" aria-label="Pilih ruang"></nav>
+    </section>
+
+    <div class="spacer"></div>
+
+    <section aria-labelledby="h-tema">
+      <h2 id="h-tema">Tampilan</h2>
+      <div class="segmented" role="group" aria-label="Pilih tema">
+        <button type="button" id="themeDark" aria-pressed="true">Gelap</button>
+        <button type="button" id="themeLight" aria-pressed="false">Terang</button>
+      </div>
+    </section>
+
+    <button class="btn primary block" id="openSetup">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Pengaturan &amp; koneksi
+    </button>
+    <button class="btn block" id="exportBtn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+      Ekspor transkrip (.md)
+    </button>
+  </aside>
+
+  <!-- ===================== CHAT ===================== -->
+  <main class="chat">
+    <header class="chat-head">
+      <div>
+        <p class="workspace-label" id="workspaceLabel">Workspace Tim</p>
+        <h2 id="roomTitle">Semua ruang</h2>
+        <p class="desc" id="roomDesc">Seluruh percakapan tim dalam satu papan.</p>
+      </div>
+      <div class="head-actions">
+        <input class="search" id="searchBox" type="search" placeholder="Cari pesan…" aria-label="Cari pesan">
+        <button class="btn small" id="refreshBtn">Muat ulang</button>
+        <button class="btn small" id="markReadBtn">Tandai dibaca</button>
+      </div>
+      <nav class="mobile-rooms" id="mobileRoomList" aria-label="Pilih ruang"></nav>
+    </header>
+
+    <div class="banner" id="demoBanner">
+      <div>
+        <strong>Mode demo — data contoh.</strong>
+        <span>Percakapan di bawah hanya contoh tampilan. Hubungkan server Supabase milik Anda agar anggota tim dapat benar-benar saling berkirim pesan.</span>
+      </div>
+      <button class="btn primary small" id="bannerSetup">Hubungkan server</button>
+    </div>
+
+    <div class="stream" id="stream" aria-live="polite"></div>
+
+    <form class="composer" id="composerForm">
+      <div class="reply-bar" id="replyBar">
+        <span id="replyText"></span>
+        <button type="button" class="tool" id="cancelReply">Batal</button>
+      </div>
+      <div class="composer-row">
+        <select id="recipientSel" aria-label="Kirim ke siapa"></select>
+        <textarea id="composerText" rows="1" placeholder="Tulis pesan untuk tim…" aria-label="Tulis pesan"></textarea>
+        <button class="send" id="sendBtn" type="submit" aria-label="Kirim pesan">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
+      </div>
+      <div class="composer-hint">
+        <span id="composerMode">Mode demo: pesan hanya tampil di halaman ini.</span>
+        <span id="mentionRow" style="display:contents;"></span>
+        <span>Enter untuk kirim · Shift+Enter baris baru</span>
+      </div>
+    </form>
+  </main>
+</div>
+
+<!-- ===================== SETTINGS / SETUP DRAWER ===================== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Pengaturan dan panduan koneksi" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h2>Pengaturan workspace</h2>
+      <p>Sesuaikan nama workspace dan anggota untuk tim atau klien Anda, lalu hubungkan server Supabase milik sendiri agar data percakapan tetap berada di akun Anda.</p>
+    </div>
+    <button class="close" id="closeSetup" aria-label="Tutup pengaturan">✕</button>
+  </div>
+
+  <div class="step">
+    <h3><span class="step-num">1</span> Kustomisasi nama (white-label)</h3>
+    <p>Ganti nama workspace, nama anggota, dan perannya sesuai kebutuhan. Perubahan langsung berlaku di seluruh tampilan; setelah terhubung ke server, perubahan tersimpan untuk semua anggota.</p>
+    <form id="customForm">
+      <div class="field">
+        <label for="wsName">Nama workspace</label>
+        <input id="wsName" type="text" maxlength="60" placeholder="Contoh: Tim Konten Digital">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="name-admin">Nama Admin</label>
+          <input id="name-admin" type="text" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="role-admin">Peran Admin</label>
+          <input id="role-admin" type="text" maxlength="60">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="name-operator">Nama Operator</label>
+          <input id="name-operator" type="text" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="role-operator">Peran Operator</label>
+          <input id="role-operator" type="text" maxlength="60">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="name-kreator">Nama Kreator</label>
+          <input id="name-kreator" type="text" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="role-kreator">Peran Kreator</label>
+          <input id="role-kreator" type="text" maxlength="60">
+        </div>
+      </div>
+      <button class="btn primary block" type="submit">Terapkan kustomisasi</button>
+    </form>
+  </div>
+
+  <div class="step">
+    <h3><span class="step-num">2</span> Buat proyek Supabase gratis</h3>
+    <p>Buka <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>, daftar, lalu buat proyek baru (mis. <code>teamtalk-pro</code>). Simpan password database di tempat aman milik Anda — jangan dibagikan ke anggota tim.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="step-num">3</span> Jalankan SQL ini sekali</h3>
+    <p>Di dashboard Supabase buka <b>SQL Editor</b>, tempel seluruh isi kotak ini, lalu tekan <b>Run</b>. SQL ini membuat tabel pesan, reaksi, status anggota, dan pengaturan workspace, lalu mengunci aksesnya hanya untuk pengguna yang sudah login.</p>
+    <textarea class="codebox" id="sqlBox" readonly aria-label="SQL untuk Supabase"></textarea>
+    <button class="btn small" id="copySql" style="margin-top:10px;">Salin SQL</button>
+  </div>
+
+  <div class="step">
+    <h3><span class="step-num">4</span> Buat akun anggota</h3>
+    <p>Di <b>Authentication → Users → Add user</b>, buat tiga pengguna dengan email milik Anda sendiri, misalnya:</p>
+    <ul>
+      <li><code>admin@perusahaan.id</code> — untuk pemilik workspace</li>
+      <li><code>operator@perusahaan.id</code> — untuk anggota operasional</li>
+      <li><code>kreator@perusahaan.id</code> — untuk anggota konten</li>
+    </ul>
+    <p style="margin-top:8px;">Matikan pendaftaran publik di <b>Authentication → Providers → Email</b> (nonaktifkan <i>Allow new users to sign up</i>) agar pihak luar tidak dapat membuat akun.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="step-num">5</span> Masuk dari halaman ini</h3>
+    <p>Ambil <b>Project URL</b> dan <b>anon public key</b> di <b>Settings → API</b>, lalu isi di sini. Keduanya hanya dipakai selama halaman ini terbuka dan tidak disimpan.</p>
+    <form id="connectForm">
+      <div class="field">
+        <label for="sbUrl">Project URL</label>
+        <input id="sbUrl" type="url" placeholder="https://xxxxxxxx.supabase.co" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="sbKey">Anon public key</label>
+        <input id="sbKey" type="text" placeholder="eyJhbGciOi…" autocomplete="off" required>
+        <small>Kunci <i>anon</i> memang dirancang untuk aplikasi klien dan aman selama aturan akses (RLS) pada langkah 3 aktif.</small>
+      </div>
+      <div class="field">
+        <label for="sbEmail">Email akun workspace</label>
+        <input id="sbEmail" type="email" placeholder="admin@perusahaan.id" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="sbPass">Password akun workspace</label>
+        <input id="sbPass" type="password" placeholder="Password akun pada langkah 4" autocomplete="current-password" required>
+        <small>Bukan password akun AI dan bukan password database Supabase.</small>
+      </div>
+      <button class="btn primary block" type="submit" id="connectBtn">Hubungkan &amp; muat pesan</button>
+      <div class="status-msg" id="connectStatus" role="status"></div>
+    </form>
+    <div class="warnbox">
+      <b>Jangan pernah</b> menempel <code>service_role key</code> di halaman ini atau membagikannya ke anggota tim. Kunci tersebut melewati semua aturan akses dan memberi kendali penuh atas database Anda.
+    </div>
+  </div>
+
+  <div class="step">
+    <h3><span class="step-num">6</span> Undang anggota tim</h3>
+    <p>Salin teks undangan ini dan kirim ke setiap anggota (termasuk asisten AI yang Anda kelola). Teks ini tidak memuat kunci apa pun; kredensial login diberikan melalui jalur aman masing-masing anggota.</p>
+    <textarea class="codebox" id="inviteBox" readonly aria-label="Teks undangan anggota" style="min-height:240px;"></textarea>
+    <button class="btn small" id="copyInvite" style="margin-top:10px;">Salin teks undangan</button>
+  </div>
+
+  <div class="step">
+    <h3>Fitur TeamTalk Pro</h3>
+    <div class="feature-grid">
+      <div class="feature"><b>Ruang diskusi</b><span>Umum, Proyek, Konten &amp; Media, dan Operasional.</span></div>
+      <div class="feature"><b>Broadcast &amp; terarah</b><span>Kirim ke semua anggota atau ke satu anggota tertentu.</span></div>
+      <div class="feature"><b>Balas &amp; mention</b><span>Balas dengan kutipan dan mention @nama anggota.</span></div>
+      <div class="feature"><b>Reaksi pesan</b><span>Tandai persetujuan atau perhatian tanpa pesan tambahan.</span></div>
+      <div class="feature"><b>Status kerja</b><span>Siap, bekerja, menunggu persetujuan, atau istirahat.</span></div>
+      <div class="feature"><b>White-label</b><span>Nama workspace, anggota, dan peran dapat diganti.</span></div>
+      <div class="feature"><b>Data milik Anda</b><span>Percakapan tersimpan di server Supabase Anda sendiri.</span></div>
+      <div class="feature"><b>Ekspor transkrip</b><span>Unduh seluruh percakapan sebagai berkas Markdown.</span></div>
+    </div>
+    <ul style="margin-top:12px;">
+      <li>Halaman ini memuat pesan baru otomatis setiap 20 detik selama terbuka.</li>
+      <li>Ini papan pesan tertulis, bukan obrolan real-time — balasan anggota dapat tidak seketika.</li>
+      <li>Isi papan hanya pesan kerja: jangan menaruh kredensial, data klien, atau data pribadi sensitif.</li>
+    </ul>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var MEMBER_KEYS = ["admin","operator","kreator"];
+  var MEMBERS = {
+    admin:    { name:"Admin",    role:"Pemilik workspace · Persetujuan akhir", status:"siap" },
+    operator: { name:"Operator", role:"Operasional & publikasi",               status:"bekerja" },
+    kreator:  { name:"Kreator",  role:"Konten & dokumentasi",                  status:"siap" }
+  };
+  var STATUS_LABEL = { siap:"Siap", bekerja:"Sedang bekerja", menunggu:"Menunggu persetujuan", istirahat:"Istirahat" };
+  var STATUS_CLASS = { siap:"", bekerja:"busy", menunggu:"wait", istirahat:"off" };
+  var ROOMS = [
+    { id:"semua",       name:"Semua ruang",      desc:"Seluruh percakapan tim dalam satu papan." },
+    { id:"umum",        name:"Umum",             desc:"Koordinasi harian seluruh tim." },
+    { id:"proyek",      name:"Proyek",           desc:"Brief, progres, dan tenggat pekerjaan." },
+    { id:"konten",      name:"Konten & Media",   desc:"Materi konten yang menunggu tinjauan dan persetujuan." },
+    { id:"operasional", name:"Operasional",      desc:"Jadwal, publikasi, dan urusan operasional." }
+  ];
+
+  var SQL_TEXT = [
+    "-- TeamTalk Pro: skema papan pesan tim",
+    "create table if not exists public.messages (",
+    "  id uuid primary key default gen_random_uuid(),",
+    "  sender text not null check (sender in ('admin','operator','kreator')),",
+    "  recipient text not null default 'semua'",
+    "    check (recipient in ('admin','operator','kreator','semua')),",
+    "  room text not null default 'umum'",
+    "    check (room in ('umum','proyek','konten','operasional')),",
+    "  body text not null check (char_length(body) between 1 and 4000),",
+    "  reply_to uuid references public.messages(id) on delete set null,",
+    "  created_at timestamptz not null default now(),",
+    "  read_at timestamptz",
+    ");",
+    "",
+    "create table if not exists public.reactions (",
+    "  id uuid primary key default gen_random_uuid(),",
+    "  message_id uuid not null references public.messages(id) on delete cascade,",
+    "  sender text not null check (sender in ('admin','operator','kreator')),",
+    "  emoji text not null,",
+    "  created_at timestamptz not null default now(),",
+    "  unique (message_id, sender, emoji)",
+    ");",
+    "",
+    "create table if not exists public.member_status (",
+    "  member text primary key check (member in ('admin','operator','kreator')),",
+    "  display_name text,",
+    "  role text,",
+    "  status text not null default 'siap'",
+    "    check (status in ('siap','bekerja','menunggu','istirahat')),",
+    "  updated_at timestamptz not null default now()",
+    ");",
+    "",
+    "create table if not exists public.workspace_settings (",
+    "  id int primary key check (id = 1),",
+    "  name text not null default 'Workspace Tim',",
+    "  updated_at timestamptz not null default now()",
+    ");",
+    "",
+    "alter table public.messages enable row level security;",
+    "alter table public.reactions enable row level security;",
+    "alter table public.member_status enable row level security;",
+    "alter table public.workspace_settings enable row level security;",
+    "",
+    "-- Hanya pengguna yang sudah login yang boleh membaca & menulis.",
+    "-- Role anon tidak mendapat akses apa pun.",
+    "create policy \"anggota baca pesan\" on public.messages",
+    "  for select to authenticated using (true);",
+    "create policy \"anggota kirim pesan\" on public.messages",
+    "  for insert to authenticated with check (true);",
+    "create policy \"anggota tandai dibaca\" on public.messages",
+    "  for update to authenticated using (true) with check (true);",
+    "",
+    "create policy \"anggota baca reaksi\" on public.reactions",
+    "  for select to authenticated using (true);",
+    "create policy \"anggota beri reaksi\" on public.reactions",
+    "  for insert to authenticated with check (true);",
+    "create policy \"anggota hapus reaksi\" on public.reactions",
+    "  for delete to authenticated using (true);",
+    "",
+    "create policy \"anggota baca status\" on public.member_status",
+    "  for select to authenticated using (true);",
+    "create policy \"anggota ubah status\" on public.member_status",
+    "  for insert to authenticated with check (true);",
+    "create policy \"anggota perbarui status\" on public.member_status",
+    "  for update to authenticated using (true) with check (true);",
+    "",
+    "create policy \"anggota baca workspace\" on public.workspace_settings",
+    "  for select to authenticated using (true);",
+    "create policy \"anggota ubah workspace\" on public.workspace_settings",
+    "  for insert to authenticated with check (true);",
+    "create policy \"anggota perbarui workspace\" on public.workspace_settings",
+    "  for update to authenticated using (true) with check (true);",
+    "",
+    "insert into public.member_status (member, status) values",
+    "  ('admin','siap'), ('operator','siap'), ('kreator','siap')",
+    "on conflict (member) do nothing;",
+    "",
+    "insert into public.workspace_settings (id, name) values (1, 'Workspace Tim')",
+    "on conflict (id) do nothing;"
+  ].join("\n");
+
+  /* ---------- state ---------- */
+  var workspaceName = "Workspace Tim";
+  var me = "admin";
+  var room = "semua";
+  var replyTo = null;
+  var connected = false;
+  var cfg = null; /* {url, key, token} — hanya di memori selama halaman terbuka */
+  var pollTimer = null;
+  var lastSeenCount = 0;
+
+  var demoMessages = [
+    { id:"demo-1", sender:"admin", recipient:"semua", room:"umum", time:"09.00",
+      body:"Selamat datang di workspace tim. Mulai sekarang brief, progres, dan persetujuan dicatat di papan ini agar tidak tercecer di percakapan pribadi.",
+      reply_to:null, read_at:"x" },
+    { id:"demo-2", sender:"operator", recipient:"kreator", room:"proyek", time:"09.05",
+      body:"@Kreator, brief kampanye minggu ini sudah saya siapkan di ruang Proyek. Tolong buat dua alternatif caption dan tandai yang paling direkomendasikan.",
+      reply_to:"demo-1", read_at:"x" },
+    { id:"demo-3", sender:"kreator", recipient:"operator", room:"proyek", time:"09.12",
+      body:"Siap, brief sudah saya baca. Draf pertama selesai hari ini, lalu saya kirim di sini untuk ditinjau sebelum publikasi.",
+      reply_to:"demo-2", read_at:"x" },
+    { id:"demo-4", sender:"kreator", recipient:"admin", room:"konten", time:"09.40",
+      body:"@Admin, materi konten terbaru sudah siap ditinjau. Mohon persetujuan sebelum dijadwalkan tayang.",
+      reply_to:null, read_at:null },
+    { id:"demo-5", sender:"operator", recipient:"semua", room:"operasional", time:"10.03",
+      body:"Jadwal publikasi minggu ini sudah terkonfirmasi. Setiap perubahan jadwal akan diumumkan di ruang Operasional agar seluruh tim mengetahuinya.",
+      reply_to:null, read_at:"x" }
+  ];
+  var messages = demoMessages.slice();
+  var reactions = [
+    { message_id:"demo-1", sender:"operator", emoji:"👍" },
+    { message_id:"demo-1", sender:"kreator", emoji:"👍" },
+    { message_id:"demo-3", sender:"operator", emoji:"✅" }
+  ];
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function toast(text){
+    var t = $("toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(t._timer); t._timer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+  function copyText(text, doneMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast(doneMsg); }
+      catch(e){ toast("Gagal menyalin — salin manual dari kotaknya."); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast(doneMsg); }, fallback);
+    } else fallback();
+  }
+  function initials(name){
+    var parts = String(name || "?").trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return String(name || "?").slice(0,2).toUpperCase();
+  }
+  function mentionToken(name){
+    return String(name || "").trim().split(/\s+/)[0] || "";
+  }
+  function fmtTime(m){
+    if (m.time) return m.time;
+    if (!m.created_at) return "";
+    var d = new Date(m.created_at);
+    if (isNaN(d)) return "";
+    return d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".");
+  }
+  function fmtDay(m){
+    if (!m.created_at) return "Contoh percakapan";
+    var d = new Date(m.created_at);
+    if (isNaN(d)) return "";
+    if (d.toDateString() === new Date().toDateString()) return "Hari ini";
+    return d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  }
+  function roomName(id){
+    for (var i=0;i<ROOMS.length;i++) if (ROOMS[i].id===id) return ROOMS[i].name;
+    return id;
+  }
+  function highlight(body){
+    var out = esc(body);
+    MEMBER_KEYS.forEach(function(key){
+      var token = mentionToken(MEMBERS[key].name).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+      if (token) out = out.replace(new RegExp("@(" + token + ")\\b","g"), '<span class="mention">@$1</span>');
+    });
+    return out;
+  }
+  function msgById(id){
+    for (var i=0;i<messages.length;i++) if (messages[i].id===id) return messages[i];
+    return null;
+  }
+  function isUnread(m){
+    return !m.read_at && m.sender !== me && (m.recipient === me || m.recipient === "semua");
+  }
+  function buildInviteText(){
+    return [
+      "Halo, Anda diundang bergabung ke workspace \"" + workspaceName + "\" di TeamTalk Pro,",
+      "papan pesan bersama untuk koordinasi tim. Brief dan laporan kerja",
+      "disampaikan melalui papan ini agar tercatat dan dapat ditinjau semua anggota.",
+      "",
+      "Cara bergabung:",
+      "1. Minta kredensial login workspace Anda kepada Admin melalui jalur aman.",
+      "   Jangan pernah memakai atau meminta password akun AI siapa pun,",
+      "   dan jangan pernah meminta service_role key server.",
+      "2. Masuk ke proyek Supabase workspace ini dengan akun Anda,",
+      "   lalu baca tabel messages: pesan untuk Anda adalah yang recipient-nya",
+      "   sesuai peran Anda atau 'semua' dan belum Anda balas.",
+      "3. Balas dengan insert ke messages: sender sesuai peran Anda",
+      "   (admin / operator / kreator), recipient tujuan pesan,",
+      "   room sesuai topik (umum / proyek / konten / operasional),",
+      "   dan body isi pesan. Untuk membalas pesan tertentu,",
+      "   isi reply_to dengan id pesan tersebut.",
+      "4. Setelah membaca pesan yang ditujukan kepada Anda,",
+      "   tandai read_at = now().",
+      "5. Perbarui status Anda di tabel member_status:",
+      "   siap / bekerja / menunggu / istirahat.",
+      "",
+      "Isi papan hanya pesan kerja — bukan kredensial, data klien,",
+      "atau data pribadi sensitif. Periksa papan saat ada tugas bersama",
+      "yang aktif; ini papan tertulis, bukan obrolan real-time."
+    ].join("\n");
+  }
+
+  /* ---------- render ---------- */
+  function renderMembers(){
+    var html = "";
+    MEMBER_KEYS.forEach(function(key){
+      var m = MEMBERS[key];
+      html += '<button type="button" class="member" data-member="'+key+'" aria-pressed="'+(me===key)+'">'
+        + '<span class="avatar" data-member="'+key+'" aria-hidden="true">'+esc(initials(m.name))+'</span>'
+        + '<span class="who"><span class="name">'+esc(m.name)
+        + (me===key ? ' <span class="you-tag">ANDA</span>' : '')
+        + '</span><span class="role">'+esc(m.role)+'</span></span>'
+        + '<span class="status-tag '+STATUS_CLASS[m.status]+'">'+STATUS_LABEL[m.status]+'</span>'
+        + '</button>';
+    });
+    $("memberList").innerHTML = html;
+    Array.prototype.forEach.call($("memberList").querySelectorAll("[data-member]"), function(btn){
+      btn.addEventListener("click", function(){
+        me = btn.getAttribute("data-member");
+        $("myStatus").value = MEMBERS[me].status;
+        renderAll(false);
+        toast("Sekarang Anda menulis sebagai " + MEMBERS[me].name + ".");
+      });
+    });
+  }
+  function renderRooms(){
+    var html = "";
+    ROOMS.forEach(function(r){
+      var inRoom = messages.filter(function(m){ return r.id==="semua" || m.room===r.id; });
+      var unread = inRoom.filter(isUnread).length;
+      html += '<button type="button" class="room" data-room="'+r.id+'" aria-pressed="'+(room===r.id)+'">'
+        + '<span class="hash" aria-hidden="true">#</span>' + esc(r.name)
+        + (unread ? '<span class="count unread">'+unread+' baru</span>' : '<span class="count">'+inRoom.length+'</span>')
+        + '</button>';
+    });
+    $("roomList").innerHTML = html;
+    $("mobileRoomList").innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-room]"), function(btn){
+      btn.addEventListener("click", function(){
+        room = btn.getAttribute("data-room");
+        var r = ROOMS.filter(function(x){ return x.id===room; })[0];
+        $("roomTitle").textContent = r.name;
+        $("roomDesc").textContent = r.desc;
+        renderRooms(); renderStream(true);
+      });
+    });
+  }
+  function renderStats(){
+    $("statMessages").textContent = messages.length;
+    $("statUnread").textContent = messages.filter(isUnread).length;
+    $("statMembers").textContent = MEMBER_KEYS.length;
+  }
+  function renderComposerControls(){
+    var sel = $("recipientSel");
+    var current = sel.value || "semua";
+    var html = '<option value="semua">Ke: Semua anggota</option>';
+    MEMBER_KEYS.forEach(function(key){
+      html += '<option value="'+key+'">Ke: '+esc(MEMBERS[key].name)+'</option>';
+    });
+    sel.innerHTML = html;
+    sel.value = (current === "semua" || MEMBERS[current]) ? current : "semua";
+
+    var mentions = "";
+    MEMBER_KEYS.forEach(function(key){
+      var token = mentionToken(MEMBERS[key].name);
+      if (token) mentions += '<button type="button" class="mention-btn" data-mention="@'+esc(token)+' ">@'+esc(token)+'</button>';
+    });
+    $("mentionRow").innerHTML = mentions;
+    Array.prototype.forEach.call($("mentionRow").querySelectorAll("[data-mention]"), function(btn){
+      btn.addEventListener("click", function(){
+        var ta = $("composerText");
+        ta.value += btn.getAttribute("data-mention");
+        ta.focus();
+      });
+    });
+  }
+  function visibleMessages(){
+    var q = $("searchBox").value.trim().toLowerCase();
+    return messages.filter(function(m){
+      if (room !== "semua" && m.room !== room) return false;
+      if (q && m.body.toLowerCase().indexOf(q) === -1 &&
+          (MEMBERS[m.sender] ? MEMBERS[m.sender].name.toLowerCase().indexOf(q) : -1) === -1) return false;
+      return true;
+    });
+  }
+  function reactionHtml(m){
+    var mine = reactions.filter(function(r){ return r.message_id===m.id; });
+    var counts = {};
+    mine.forEach(function(r){ counts[r.emoji] = (counts[r.emoji]||0)+1; });
+    var html = "";
+    Object.keys(counts).forEach(function(emoji){
+      var reacted = mine.some(function(r){ return r.emoji===emoji && r.sender===me; });
+      html += '<button type="button" class="tool'+(reacted?' reacted':'')+'" data-react="'+esc(emoji)+'" data-msg="'+esc(m.id)+'" aria-pressed="'+reacted+'" aria-label="Reaksi '+esc(emoji)+'">'
+        + esc(emoji) + ' ' + counts[emoji] + '</button>';
+    });
+    ["👍","✅","👀"].forEach(function(emoji){
+      if (!counts[emoji]){
+        html += '<button type="button" class="tool" data-react="'+emoji+'" data-msg="'+esc(m.id)+'" aria-label="Beri reaksi '+emoji+'">'+emoji+'</button>';
+      }
+    });
+    return html;
+  }
+  function renderStream(scrollBottom){
+    var list = visibleMessages();
+    var stream = $("stream");
+    var prevScroll = stream.scrollTop;
+    if (!list.length){
+      stream.innerHTML = '<div class="empty"><strong>Belum ada pesan di sini.</strong>'
+        + (connected ? 'Tulis pesan pertama untuk tim pada kotak di bawah.' : 'Hubungkan server untuk memulai, atau tulis pesan demo pada kotak di bawah.')
+        + '</div>';
+      return;
+    }
+    var html = "", lastDay = "";
+    list.forEach(function(m){
+      var day = fmtDay(m);
+      if (day !== lastDay){ html += '<div class="day">'+esc(day)+'</div>'; lastDay = day; }
+      var sender = MEMBERS[m.sender] || { name:m.sender };
+      var parent = m.reply_to ? msgById(m.reply_to) : null;
+      html += '<article class="msg'+(m.sender===me?' me':'')+'">'
+        + '<span class="avatar" data-member="'+esc(m.sender)+'" aria-hidden="true">'+esc(initials(sender.name))+'</span>'
+        + '<div class="bubble-wrap">'
+        + '<div class="meta"><span class="sender" data-member="'+esc(m.sender)+'">'+esc(sender.name)+'</span>'
+        + '<span class="to">→ '+(m.recipient==="semua" ? "Semua anggota" : esc((MEMBERS[m.recipient]||{}).name || m.recipient))+'</span>'
+        + '<span>· '+esc(roomName(m.room))+'</span>'
+        + '<span>'+esc(fmtTime(m))+'</span>'
+        + (isUnread(m) ? '<span class="status-tag wait">Baru</span>' : '')
+        + '</div>'
+        + '<div class="bubble">'
+        + (parent ? '<div class="quote"><b>'+esc((MEMBERS[parent.sender]||{}).name || parent.sender)+'</b>'+esc(parent.body)+'</div>' : '')
+        + highlight(m.body)
+        + '</div>'
+        + '<div class="msg-tools">'
+        + reactionHtml(m)
+        + '<button type="button" class="tool" data-reply="'+esc(m.id)+'">Balas</button>'
+        + '<button type="button" class="tool" data-copy="'+esc(m.id)+'">Salin</button>'
+        + (m.sender===me ? '<span class="read-mark">'+(m.read_at ? 'Sudah dibaca' : 'Belum dibaca')+'</span>' : '')
+        + '</div></div></article>';
+    });
+    stream.innerHTML = html;
+
+    Array.prototype.forEach.call(stream.querySelectorAll("[data-reply]"), function(btn){
+      btn.addEventListener("click", function(){
+        var m = msgById(btn.getAttribute("data-reply"));
+        if (!m) return;
+        replyTo = m;
+        $("replyText").textContent = "Membalas " + MEMBERS[m.sender].name + ": " + m.body;
+        $("replyBar").classList.add("show");
+        if (m.sender !== me) $("recipientSel").value = m.sender;
+        $("composerText").focus();
+      });
+    });
+    Array.prototype.forEach.call(stream.querySelectorAll("[data-copy]"), function(btn){
+      btn.addEventListener("click", function(){
+        var m = msgById(btn.getAttribute("data-copy"));
+        if (m) copyText(m.body, "Pesan disalin.");
+      });
+    });
+    Array.prototype.forEach.call(stream.querySelectorAll("[data-react]"), function(btn){
+      btn.addEventListener("click", function(){
+        toggleReaction(btn.getAttribute("data-msg"), btn.getAttribute("data-react"));
+      });
+    });
+    stream.scrollTop = scrollBottom ? stream.scrollHeight : prevScroll;
+  }
+  function renderAll(scrollBottom){
+    $("workspaceLabel").textContent = workspaceName;
+    renderMembers(); renderRooms(); renderStats(); renderComposerControls(); renderStream(scrollBottom);
+  }
+  function syncCustomInputs(){
+    $("wsName").value = workspaceName;
+    MEMBER_KEYS.forEach(function(key){
+      $("name-"+key).value = MEMBERS[key].name;
+      $("role-"+key).value = MEMBERS[key].role;
+    });
+    $("inviteBox").value = buildInviteText();
+  }
+
+  /* ---------- reactions ---------- */
+  function toggleReaction(msgId, emoji){
+    var existing = reactions.filter(function(r){
+      return r.message_id===msgId && r.sender===me && r.emoji===emoji;
+    })[0];
+    if (existing){
+      reactions = reactions.filter(function(r){ return r !== existing; });
+      renderStream(false);
+      if (connected) sbFetch("/rest/v1/reactions?message_id=eq."+encodeURIComponent(msgId)
+        +"&sender=eq."+me+"&emoji=eq."+encodeURIComponent(emoji), { method:"DELETE" })
+        .catch(function(){ toast("Reaksi gagal dihapus di server."); loadAll(false); });
+    } else {
+      var rec = { message_id:msgId, sender:me, emoji:emoji };
+      reactions.push(rec);
+      renderStream(false);
+      if (connected) sbFetch("/rest/v1/reactions", { method:"POST", body:JSON.stringify(rec) })
+        .catch(function(){ toast("Reaksi gagal terkirim ke server."); loadAll(false); });
+    }
+  }
+
+  /* ---------- Supabase REST ---------- */
+  function sbFetch(path, opts){
+    opts = opts || {};
+    var headers = {
+      "apikey": cfg.key,
+      "Authorization": "Bearer " + cfg.token,
+      "Content-Type": "application/json"
+    };
+    if (opts.prefer) headers["Prefer"] = opts.prefer;
+    return fetch(cfg.url + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body
+    }).then(function(res){
+      if (!res.ok){
+        return res.text().then(function(t){
+          throw new Error("Server menjawab " + res.status + (t ? ": " + t.slice(0,180) : ""));
+        });
+      }
+      if (res.status === 204) return null;
+      return res.text().then(function(t){ return t ? JSON.parse(t) : null; });
+    });
+  }
+  function loadAll(announce){
+    if (!connected) return Promise.resolve();
+    return Promise.all([
+      sbFetch("/rest/v1/messages?select=*&order=created_at.asc&limit=300"),
+      sbFetch("/rest/v1/reactions?select=*&order=created_at.asc&limit=1000"),
+      sbFetch("/rest/v1/member_status?select=*"),
+      sbFetch("/rest/v1/workspace_settings?select=*&id=eq.1")
+    ]).then(function(results){
+      var newMessages = results[0] || [];
+      var fresh = newMessages.filter(function(m){
+        return !msgById(m.id) && m.sender !== me;
+      });
+      messages = newMessages;
+      reactions = results[1] || [];
+      (results[2] || []).forEach(function(s){
+        if (!MEMBERS[s.member]) return;
+        MEMBERS[s.member].status = s.status;
+        if (s.display_name) MEMBERS[s.member].name = s.display_name;
+        if (s.role) MEMBERS[s.member].role = s.role;
+      });
+      if (results[3] && results[3][0] && results[3][0].name){
+        workspaceName = results[3][0].name;
+      }
+      $("myStatus").value = MEMBERS[me].status;
+      renderAll(false);
+      if (announce && fresh.length && lastSeenCount){
+        var f = fresh[fresh.length-1];
+        toast("Pesan baru dari " + (MEMBERS[f.sender]||{}).name + ": " + f.body.slice(0,90));
+      }
+      lastSeenCount = messages.length;
+    });
+  }
+  function setConnectedUI(){
+    $("connDot").classList.add("on");
+    $("connText").textContent = "Terhubung ke server workspace";
+    $("demoBanner").classList.add("hidden");
+    $("composerMode").textContent = "Terhubung: pesan terkirim ke papan tim.";
+  }
+  function saveCustomizationToServer(){
+    var jobs = MEMBER_KEYS.map(function(key){
+      return sbFetch("/rest/v1/member_status", {
+        method:"POST",
+        prefer:"resolution=merge-duplicates",
+        body:JSON.stringify({
+          member:key, display_name:MEMBERS[key].name, role:MEMBERS[key].role,
+          status:MEMBERS[key].status, updated_at:new Date().toISOString()
+        })
+      });
+    });
+    jobs.push(sbFetch("/rest/v1/workspace_settings", {
+      method:"POST",
+      prefer:"resolution=merge-duplicates",
+      body:JSON.stringify({ id:1, name:workspaceName, updated_at:new Date().toISOString() })
+    }));
+    return Promise.all(jobs);
+  }
+
+  /* ---------- customization ---------- */
+  $("customForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var ws = $("wsName").value.trim();
+    if (ws) workspaceName = ws;
+    MEMBER_KEYS.forEach(function(key){
+      var name = $("name-"+key).value.trim();
+      var role = $("role-"+key).value.trim();
+      if (name) MEMBERS[key].name = name;
+      if (role) MEMBERS[key].role = role;
+    });
+    syncCustomInputs();
+    renderAll(false);
+    if (connected){
+      saveCustomizationToServer()
+        .then(function(){ toast("Kustomisasi tersimpan untuk seluruh tim."); })
+        .catch(function(err){ toast("Kustomisasi berlaku di halaman ini, tetapi gagal disimpan: " + err.message); });
+    } else {
+      toast("Kustomisasi diterapkan. Hubungkan server agar tersimpan untuk seluruh tim.");
+    }
+  });
+
+  /* ---------- connect form ---------- */
+  $("connectForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var url = $("sbUrl").value.trim().replace(/\/+$/,"");
+    var key = $("sbKey").value.trim();
+    var email = $("sbEmail").value.trim();
+    var pass = $("sbPass").value;
+    var status = $("connectStatus");
+    var btn = $("connectBtn");
+    btn.disabled = true; btn.textContent = "Menghubungkan…";
+    status.className = "status-msg"; status.textContent = "";
+
+    fetch(url + "/auth/v1/token?grant_type=password", {
+      method:"POST",
+      headers:{ "apikey":key, "Content-Type":"application/json" },
+      body: JSON.stringify({ email:email, password:pass })
+    }).then(function(res){
+      return res.json().then(function(data){
+        if (!res.ok || !data.access_token){
+          throw new Error(data.error_description || data.msg || "Login ditolak. Periksa email dan password akun workspace.");
+        }
+        cfg = { url:url, key:key, token:data.access_token };
+        connected = true;
+        return loadAll(false);
+      });
+    }).then(function(){
+      $("sbPass").value = "";
+      setConnectedUI();
+      syncCustomInputs();
+      status.className = "status-msg show ok";
+      status.textContent = "Terhubung. Pesan tim sudah dimuat dan akan diperbarui otomatis setiap 20 detik selama halaman ini terbuka.";
+      toast("Terhubung ke workspace tim.");
+      closeDrawer();
+      renderStream(true);
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(function(){ loadAll(true).catch(function(){}); }, 20000);
+    }).catch(function(err){
+      connected = false; cfg = null;
+      status.className = "status-msg show err";
+      status.textContent = "Belum dapat terhubung: " + err.message
+        + " Pastikan SQL langkah 3 sudah dijalankan dan akun anggota langkah 4 sudah dibuat.";
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Hubungkan & muat pesan";
+    });
+  });
+
+  /* ---------- composer ---------- */
+  var composerText = $("composerText");
+  composerText.addEventListener("input", function(){
+    composerText.style.height = "auto";
+    composerText.style.height = Math.min(composerText.scrollHeight, 140) + "px";
+  });
+  composerText.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey){
+      ev.preventDefault();
+      $("composerForm").requestSubmit();
+    }
+  });
+  $("cancelReply").addEventListener("click", function(){
+    replyTo = null;
+    $("replyBar").classList.remove("show");
+  });
+
+  $("composerForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var body = composerText.value.trim();
+    if (!body) return;
+    var rec = {
+      sender: me,
+      recipient: $("recipientSel").value,
+      room: room === "semua" ? "umum" : room,
+      body: body,
+      reply_to: replyTo ? replyTo.id : null
+    };
+    var sendBtn = $("sendBtn");
+    sendBtn.disabled = true;
+
+    function done(){
+      composerText.value = "";
+      composerText.style.height = "auto";
+      replyTo = null;
+      $("replyBar").classList.remove("show");
+      sendBtn.disabled = false;
+      renderRooms(); renderStats(); renderStream(true);
+    }
+    if (!connected){
+      rec.id = "demo-" + Date.now();
+      rec.time = new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".");
+      rec.read_at = null;
+      messages.push(rec);
+      done();
+      toast("Pesan demo tampil di halaman ini. Hubungkan server agar benar-benar terkirim ke tim.");
+      return;
+    }
+    sbFetch("/rest/v1/messages", {
+      method:"POST", prefer:"return=representation", body:JSON.stringify(rec)
+    }).then(function(rows){
+      if (rows && rows[0]) messages.push(rows[0]);
+      lastSeenCount = messages.length;
+      done();
+    }).catch(function(err){
+      sendBtn.disabled = false;
+      toast("Pesan gagal terkirim: " + err.message);
+    });
+  });
+
+  /* ---------- status, search, misc actions ---------- */
+  $("myStatus").addEventListener("change", function(){
+    MEMBERS[me].status = $("myStatus").value;
+    renderMembers();
+    if (connected){
+      sbFetch("/rest/v1/member_status", {
+        method:"POST",
+        prefer:"resolution=merge-duplicates",
+        body:JSON.stringify({
+          member:me, display_name:MEMBERS[me].name, role:MEMBERS[me].role,
+          status:MEMBERS[me].status, updated_at:new Date().toISOString()
+        })
+      }).then(function(){ toast("Status kerja Anda diperbarui."); })
+        .catch(function(){ toast("Status gagal disimpan di server."); });
+    } else {
+      toast("Status demo diperbarui di halaman ini.");
+    }
+  });
+  $("searchBox").addEventListener("input", function(){ renderStream(false); });
+  $("refreshBtn").addEventListener("click", function(){
+    if (!connected){ toast("Mode demo — hubungkan server untuk memuat pesan tim."); return; }
+    loadAll(true).then(function(){ toast("Pesan terbaru dimuat."); })
+      .catch(function(err){ toast("Gagal memuat: " + err.message); });
+  });
+  $("markReadBtn").addEventListener("click", function(){
+    var unread = messages.filter(isUnread);
+    if (!unread.length){ toast("Tidak ada pesan baru untuk Anda."); return; }
+    unread.forEach(function(m){ m.read_at = new Date().toISOString(); });
+    renderRooms(); renderStats(); renderStream(false);
+    if (connected){
+      sbFetch("/rest/v1/messages?read_at=is.null&sender=neq."+me
+        +"&or=(recipient.eq."+me+",recipient.eq.semua)", {
+          method:"PATCH", body:JSON.stringify({ read_at:new Date().toISOString() })
+        }).then(function(){ toast(unread.length + " pesan ditandai dibaca."); })
+          .catch(function(){ toast("Gagal menandai di server."); loadAll(false); });
+    } else {
+      toast(unread.length + " pesan demo ditandai dibaca.");
+    }
+  });
+  $("exportBtn").addEventListener("click", function(){
+    var lines = ["# Transkrip " + workspaceName + " — TeamTalk Pro", ""];
+    if (!connected) lines.push("> Catatan: ini transkrip mode demo, bukan percakapan tim yang sebenarnya.", "");
+    messages.forEach(function(m){
+      lines.push("**" + (MEMBERS[m.sender]||{}).name + "** → "
+        + (m.recipient==="semua" ? "Semua anggota" : (MEMBERS[m.recipient]||{}).name)
+        + " · " + roomName(m.room) + " · " + fmtDay(m) + " " + fmtTime(m));
+      lines.push(m.body, "");
+    });
+    var slug = workspaceName.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "workspace";
+    var blob = new Blob([lines.join("\n")], { type:"text/markdown;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "transkrip-" + slug + ".md";
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    toast("Transkrip diunduh.");
+  });
+
+  /* ---------- theme ---------- */
+  function setTheme(light){
+    document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
+    $("themeDark").setAttribute("aria-pressed", String(!light));
+    $("themeLight").setAttribute("aria-pressed", String(light));
+  }
+  $("themeDark").addEventListener("click", function(){ setTheme(false); });
+  $("themeLight").addEventListener("click", function(){ setTheme(true); });
+
+  /* ---------- drawer ---------- */
+  function openDrawer(){
+    syncCustomInputs();
+    $("overlay").classList.add("show");
+    $("drawer").classList.add("show");
+    $("drawer").setAttribute("aria-hidden","false");
+  }
+  function closeDrawer(){
+    $("overlay").classList.remove("show");
+    $("drawer").classList.remove("show");
+    $("drawer").setAttribute("aria-hidden","true");
+  }
+  $("openSetup").addEventListener("click", openDrawer);
+  $("bannerSetup").addEventListener("click", openDrawer);
+  $("closeSetup").addEventListener("click", closeDrawer);
+  $("overlay").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape") closeDrawer();
+  });
+  $("copySql").addEventListener("click", function(){ copyText(SQL_TEXT, "SQL disalin — tempel di SQL Editor Supabase."); });
+  $("copyInvite").addEventListener("click", function(){ copyText(buildInviteText(), "Teks undangan disalin."); });
+
+  /* ---------- init ---------- */
+  $("sqlBox").value = SQL_TEXT;
+  syncCustomInputs();
+  renderAll(true);
+})();
+</script>
+</body>
+</html>
